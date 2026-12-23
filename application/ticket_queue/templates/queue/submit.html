@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit a lab{% endblock %}
+
+{% block content %}
+<h1 class="h2">Submit a lab</h1>
+{% if has_courses %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <div class="mb-3">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for error in field.errors %}
+                    <div class="text-danger">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Join the queue</button>
+    </form>
+{% else %}
+    <div class="alert alert-info">
+        You are not enrolled in a course with active labs. Ask an administrator to enroll your account.
+    </div>
+{% endif %}
+<a href="{% url 'queue' %}" class="btn btn-link mt-3">Back to queue</a>
+{% endblock %}

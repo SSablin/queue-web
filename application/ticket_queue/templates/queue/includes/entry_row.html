@@ -1,0 +1,47 @@
+<tr>
+    {% if show_position %}<td class="text-muted">{{ entry.position }}</td>{% endif %}
+    <td>{{ entry.student.username }}</td>
+    <td>
+        {{ entry.lab }}
+        {% if entry.lab.is_overdue %}
+            <span class="badge text-bg-warning">Overdue</span>
+        {% endif %}
+    </td>
+    <td>{{ entry.submission.submitted_at|date:"d.m.Y H:i" }}</td>
+    <td>
+        <span class="badge text-bg-secondary">{{ entry.submission.get_status_display }}</span>
+        {% if entry.status == 'no_show' %}
+            <span class="badge text-bg-warning">Did not arrive</span>
+        {% endif %}
+    </td>
+    <td>
+        <a href="{% url 'download_submission' entry.submission.pk %}">
+            {{ entry.submission.original_filename }}
+        </a>
+    </td>
+    <td class="queue-actions">
+        <form method="post" action="{% url 'change_submission_status' entry.submission.pk %}" class="d-flex flex-column gap-1">
+            {% csrf_token %}
+            {{ entry.status_form.status }}
+            {{ entry.status_form.comment }}
+            <button type="submit" class="btn btn-sm btn-outline-primary">Update status</button>
+        </form>
+        {% if entry.status == 'waiting' or entry.status == 'in_review' %}
+            <form method="post" action="{% url 'mark_queue_entry_no_show' entry.pk %}" class="mt-1">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-warning">Mark no-show</button>
+            </form>
+        {% elif entry.status == 'no_show' and entry.student_id == user.pk %}
+            <form method="post" action="{% url 'restore_queue_entry' entry.pk %}" class="mt-1">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-success">Restore to place</button>
+            </form>
+        {% endif %}
+        {% if entry.can_undo %}
+            <form method="post" action="{% url 'undo_status_change' entry.submission.pk %}" class="mt-1">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Undo latest change</button>
+            </form>
+        {% endif %}
+    </td>
+</tr>

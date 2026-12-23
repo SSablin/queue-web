@@ -16,6 +16,13 @@
 <div class="container my-4 flox-grow-1">
     <div class="row g-4">
         <main class="col-12 col-lg-8">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
             {% block content %}
             {% endblock %}
         </main>
